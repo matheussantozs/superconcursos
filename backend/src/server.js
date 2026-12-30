@@ -42,6 +42,10 @@ app.use(express.static(publicDir));
 
 app.use(errorHandler);
 
-app.listen(env.port, () => {
-  console.log(`ConcursoFlow API rodando em http://localhost:${env.port}`);
-});
+if (process.env.VERCEL !== '1') {
+  app.listen(env.port, () => {
+    console.log(`ConcursoFlow API rodando em http://localhost:${env.port}`);
+  });
+}
+
+export default app;
