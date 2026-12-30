@@ -1,0 +1,88 @@
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background-color: #050507;
+  color: #f4f4f5;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+/* Inputs minimalistas apenas com linha inferior (underline) */
+.underline-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid #3f3f46;
+  padding: 0.75rem 0.125rem;
+  color: #fafafa;
+  font-size: 1rem;
+  outline: none;
+  border-radius: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.underline-input:focus {
+  border-bottom-color: #ffffff;
+  box-shadow: 0 1px 0 0 #ffffff;
+}
+
+.underline-input::placeholder {
+  color: #71717a;
+}
+
+/* Barra inferior estilo novo menu do Instagram (pilula flutuante em vidro escuro) */
+.ig-dock {
+  background: rgba(18, 18, 22, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* Estados dos conteudos na Tela 4 */
+.topic-unstudied {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1.5px solid rgba(239, 68, 68, 0.65);
+  color: #fecaca;
+}
+
+.topic-studied {
+  background: rgba(24, 24, 27, 0.92);
+  border: 2px solid #22c55e;
+  color: #dcfce7;
+}
+
+/* Scrollbar discreta */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Moldura mobile em desktop */
+@media (min-width: 640px) {
+  .device-shell {
+    width: 410px;
+    height: 844px;
+    max-height: 94vh;
+    border-radius: 42px;
+    border: 8px solid #1e1e24;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+    overflow: hidden;
+    position: relative;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+.hidden { display: none !important; }

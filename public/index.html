@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ConcursoFlow — Protótipo Mobile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            surface: '#121216',
+            elevated: '#1a1a21',
+            hairline: '#27272f',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="sm:flex sm:items-center sm:justify-center sm:min-h-screen sm:p-4">
+  <!-- Contêiner principal mobile-first -->
+  <div id="app-shell" class="device-shell relative w-full min-h-screen sm:min-h-0 bg-obsidian flex flex-col overflow-x-hidden">
+
+    <!-- Toast / Mensagem flutuante -->
+    <div id="toast" class="pointer-events-none fixed sm:absolute top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-zinc-900/95 border border-zinc-700 text-zinc-100 text-xs font-medium shadow-xl opacity-0 -translate-y-2 transition-all duration-200 max-w-[88%] text-center">
+    </div>
+
+    <!-- Área rolável das telas -->
+    <main id="screen-container" class="flex-1 overflow-y-auto no-scrollbar px-5 pt-6 pb-28">
+
+      <!-- TELA 1: LOGIN & CADASTRO -->
+      <section id="screen-login" class="min-h-[82vh] flex flex-col justify-between py-4">
+        <div class="pt-6 flex flex-col items-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-hairline text-xs text-zinc-400 mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            PostgreSQL Local Mock
+          </div>
+
+          <h1 class="text-3xl font-extrabold tracking-tight text-white text-center">
+            <span id="auth-heading">Entrar</span>
+          </h1>
+          <p id="auth-subtitle" class="text-sm text-zinc-400 mt-2 text-center max-w-[280px]">
+            Acesse seu plano de estudos para concursos.
+          </p>
+
+          <form id="auth-form" class="mt-9 w-full max-w-[280px] space-y-6" novalidate>
+            <div>
+              <label for="auth-username" class="block text-[11px] uppercase tracking-widest text-zinc-400 font-semibold">
+                Usuário
+              </label>
+              <input
+                id="auth-username"
+                type="text"
+                maxlength="50"
+                autocomplete="username"
+                placeholder="ex: maria.silva"
+                class="underline-input"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="auth-password" class="block text-[11px] uppercase tracking-widest text-zinc-400 font-semibold">
+                Senha
+              </label>
+              <input
+                id="auth-password"
+                type="password"
+                maxlength="50"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="underline-input"
+                required
+              />
+            </div>
+
+            <p id="auth-error" class="text-xs text-red-400 min-h-[1rem] text-center"></p>
+
+            <button
+              id="auth-submit-btn"
+              type="submit"
+              class="w-full py-3.5 rounded-full bg-white text-zinc-950 font-semibold text-sm tracking-wide hover:bg-zinc-200 active:scale-[0.99] transition"
+            >
+              Entrar
+            </button>
+          </form>
+
+          <div class="mt-6 text-center">
+            <button
+              id="auth-toggle-mode"
+              type="button"
+              class="text-sm text-zinc-400 hover:text-white transition py-2 px-3"
+            >
+              Não tem conta? <span class="text-white font-semibold underline underline-offset-4">Criar conta</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-8 border-t border-hairline/70 flex items-center justify-between text-xs text-zinc-500">
+          <span>Demo: <strong class="text-zinc-300">candidato</strong> / <strong class="text-zinc-300">1234</strong></span>
+          <button id="btn-reset-demo-login" type="button" class="text-zinc-400 hover:text-zinc-200 underline underline-offset-2">
+            Resetar demo
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA 2: INICIAL -->
+      <section id="screen-home" class="hidden space-y-6">
+        <header class="flex items-center justify-between gap-2">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-surface border border-hairline" title="Dias consecutivos estudados">
+            <svg class="w-5 h-5 text-orange-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.9 2.2c.3-.3.8-.1.8.3.3 2.5-.6 4.7-2.2 6.4 1.6-.2 3-.9 4-2.1.3-.3.8-.2.9.2.9 2.4.7 5.5-.7 8.1-1.3 2.4-3.7 4-6.5 4.2-3.5.3-6.5-2.3-6.7-5.8-.2-2.6 1.1-5.1 3.2-6.8.3-.3.8-.1.8.3.1 1.1.6 2 1.4 2.6-.3-2.5.7-5.4 3-7.5z"/>
+            </svg>
+            <span id="streak-count" class="text-sm font-bold text-white tabular-nums">0</span>
+            <span class="text-xs text-zinc-400">dias</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="btn-reset-demo" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] text-zinc-400 hover:text-white hover:bg-surface border border-transparent hover:border-hairline transition">
+              Resetar demo
+            </button>
+            <button id="btn-logout" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] text-zinc-400 hover:text-red-300 hover:bg-surface border border-transparent hover:border-hairline transition">
+              Sair
+            </button>
+          </div>
+        </header>
+
+        <div>
+          <button
+            id="btn-open-new-exam"
+            type="button"
+            class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-surface hover:bg-elevated border border-hairline text-left transition active:scale-[0.99]"
+          >
+            <span class="font-semibold text-sm text-white">Adicionar novo concurso</span>
+            <span class="w-7 h-7 rounded-full bg-white text-zinc-950 flex items-center justify-center font-bold text-lg leading-none">+</span>
+          </button>
+
+          <form id="new-exam-form" class="hidden mt-3 p-4 rounded-2xl bg-surface border border-zinc-700/80 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Novo concurso</span>
+              <button id="btn-cancel-new-exam" type="button" class="text-xs text-zinc-400 hover:text-white">Cancelar</button>
+            </div>
+            <div>
+              <label for="new-exam-name" class="block text-[11px] text-zinc-400 mb-1">Nome do concurso</label>
+              <input id="new-exam-name" type="text" placeholder="Ex: Polícia Federal, TRT, SEFAZ..." class="underline-input text-sm py-2" required />
+            </div>
+            <div>
+              <label for="new-exam-date" class="block text-[11px] text-zinc-400 mb-1">Data da prova</label>
+              <input id="new-exam-date" type="date" class="underline-input text-sm py-2" required />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition">
+              Salvar concurso
+            </button>
+          </form>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-baseline justify-between">
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">Seus concursos</h1>
+            <span id="exams-count-label" class="text-xs text-zinc-500"></span>
+          </div>
+          <div id="exams-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TELA 3: CONCURSO -->
+      <section id="screen-exam" class="hidden space-y-6">
+        <header class="space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <h1 id="exam-title" class="text-2xl font-extrabold tracking-tight text-white break-words"></h1>
+              <button id="btn-edit-exam" type="button" aria-label="Editar ou excluir concurso" class="p-2 rounded-xl bg-surface hover:bg-elevated border border-hairline text-zinc-300 hover:text-white shrink-0 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9" stroke-linecap="round" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
+            <span id="exam-date-label"></span>
+            <span class="text-zinc-600">•</span>
+            <span id="exam-weeks-label" class="text-zinc-200 font-medium"></span>
+          </div>
+        </header>
+
+        <div class="p-4 rounded-2xl bg-surface border border-hairline space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-400 font-medium">Progresso do edital</span>
+            <span id="exam-progress-text" class="text-white font-bold tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-zinc-900 overflow-hidden border border-hairline">
+            <div id="exam-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="exam-progress-detail" class="text-[11px] text-zinc-500 text-center">0 de 0 conteúdos estudados</p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">Matérias</h2>
+            <button id="btn-open-new-subject" type="button" aria-label="Adicionar matéria" class="w-9 h-9 rounded-full bg-white text-zinc-950 flex items-center justify-center font-bold text-xl hover:bg-zinc-200 active:scale-95 transition">
+              +
+            </button>
+          </div>
+
+          <form id="new-subject-form" class="hidden p-3.5 rounded-2xl bg-surface border border-zinc-700/80 space-y-3">
+            <label for="new-subject-name" class="block text-[11px] text-zinc-400">Nome da matéria</label>
+            <input id="new-subject-name" type="text" placeholder="Ex: Direito Administrativo" class="underline-input text-sm py-2" required />
+            <div class="flex items-center justify-end gap-2">
+              <button id="btn-cancel-new-subject" type="button" class="px-3 py-1.5 text-xs text-zinc-400 hover:text-white">Cancelar</button>
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-white text-zinc-950 text-xs font-semibold hover:bg-zinc-200">Adicionar</button>
+            </div>
+          </form>
+
+          <div id="subjects-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TELA 4: MATÉRIAS -->
+      <section id="screen-subject" class="hidden space-y-6">
+        <header class="space-y-1">
+          <p id="subject-exam-breadcrumb" class="text-xs text-zinc-500 font-medium"></p>
+          <h1 id="subject-title" class="text-2xl font-extrabold tracking-tight text-white break-words"></h1>
+        </header>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-zinc-200">Conteúdo</h2>
+            <button id="btn-open-new-topic" type="button" aria-label="Adicionar conteúdo" class="w-9 h-9 rounded-full bg-white text-zinc-950 flex items-center justify-center font-bold text-xl hover:bg-zinc-200 active:scale-95 transition">
+              +
+            </button>
+          </div>
+
+          <form id="new-topic-form" class="hidden p-3.5 rounded-2xl bg-surface border border-zinc-700/80 space-y-3">
+            <label for="new-topic-name" class="block text-[11px] text-zinc-400">Nome do conteúdo</label>
+            <input id="new-topic-name" type="text" placeholder="Ex: Atos administrativos" class="underline-input text-sm py-2" required />
+            <div class="flex items-center justify-end gap-2">
+              <button id="btn-cancel-new-topic" type="button" class="px-3 py-1.5 text-xs text-zinc-400 hover:text-white">Cancelar</button>
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-white text-zinc-950 text-xs font-semibold hover:bg-zinc-200">Cadastrar</button>
+            </div>
+          </form>
+
+          <p class="text-[11px] text-zinc-500">
+            Toque em um conteúdo para alternar entre <span class="text-red-400">não estudado</span> e <span class="text-emerald-400">borda verde (estudado)</span>.
+          </p>
+
+          <div id="topics-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TELA 5: RELATÓRIO DE ESTUDOS -->
+      <section id="screen-report" class="hidden space-y-6">
+        <header class="flex items-center justify-between gap-3">
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface border border-hairline">
+            <svg class="w-5 h-5 text-orange-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.9 2.2c.3-.3.8-.1.8.3.3 2.5-.6 4.7-2.2 6.4 1.6-.2 3-.9 4-2.1.3-.3.8-.2.9.2.9 2.4.7 5.5-.7 8.1-1.3 2.4-3.7 4-6.5 4.2-3.5.3-6.5-2.3-6.7-5.8-.2-2.6 1.1-5.1 3.2-6.8.3-.3.8-.1.8.3.1 1.1.6 2 1.4 2.6-.3-2.5.7-5.4 3-7.5z"/>
+            </svg>
+            <span id="report-streak" class="text-sm font-bold text-white tabular-nums">0</span>
+            <span class="text-xs text-zinc-400">dias</span>
+          </div>
+
+          <div class="px-3.5 py-2 rounded-2xl bg-surface border border-hairline text-right">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-400">Sequência máxima</div>
+            <div id="report-best-streak" class="text-sm font-extrabold text-white tabular-nums">0 dias</div>
+          </div>
+        </header>
+
+        <div class="space-y-3">
+          <div class="flex items-baseline justify-between">
+            <h1 class="text-xl font-extrabold tracking-tight text-white">Matérias mais Vistas:</h1>
+            <span id="report-totals" class="text-xs text-zinc-500 tabular-nums"></span>
+          </div>
+          <div id="report-subjects-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TELA 6: BLOCO DE NOTAS -->
+      <section id="screen-notes" class="hidden space-y-5">
+        <header class="flex items-start justify-between gap-3">
+          <div class="flex flex-col gap-2 w-[62%] min-w-0">
+            <select id="notes-exam-select" aria-label="Selecionar concurso" class="w-full px-3 py-2.5 rounded-xl bg-surface border border-hairline text-xs font-semibold text-white outline-none focus:border-white"></select>
+            <select id="notes-subject-select" aria-label="Selecionar matéria" class="w-full px-3 py-2.5 rounded-xl bg-surface border border-hairline text-xs font-semibold text-white outline-none focus:border-white"></select>
+          </div>
+          <button id="btn-open-note-search" type="button" class="px-3.5 py-2.5 rounded-xl bg-elevated hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white shrink-0 transition">
+            Buscar nota
+          </button>
+        </header>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-surface border border-hairline">
+            <label for="notes-hours-input" class="block text-[11px] text-zinc-400 mb-1">Horas estudadas</label>
+            <input id="notes-hours-input" type="number" min="0" step="0.5" placeholder="0" class="underline-input text-sm py-1.5 tabular-nums" />
+          </div>
+          <div class="p-3.5 rounded-2xl bg-surface border border-hairline">
+            <label for="notes-questions-input" class="block text-[11px] text-zinc-400 mb-1">Questões resolvidas</label>
+            <input id="notes-questions-input" type="number" min="0" step="1" placeholder="0" class="underline-input text-sm py-1.5 tabular-nums" />
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-surface border border-hairline space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="notes-content-textarea" class="text-xs font-semibold text-zinc-300">Notas e links</label>
+            <div class="flex items-center gap-2">
+              <span id="notes-editing-badge" class="text-[11px] text-zinc-500">Nova nota</span>
+              <button id="btn-new-note" type="button" class="text-[11px] text-emerald-400 hover:underline font-semibold">+ Nova</button>
+            </div>
+          </div>
+          <textarea id="notes-content-textarea" rows="7" placeholder="Escreva observações, resumos ou cole links de materiais..." class="w-full bg-zinc-950/70 border border-hairline rounded-xl p-3 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-zinc-400 resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btn-save-note" type="button" class="py-3 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 active:scale-[0.99] transition">
+            Salvar nota
+          </button>
+          <button id="btn-delete-note" type="button" disabled class="py-3 rounded-xl bg-red-600/20 text-red-200 font-semibold text-sm border border-red-500/40 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-red-600 transition">
+            Excluir nota
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA 7: CONFIGURAÇÕES -->
+      <section id="screen-settings" class="hidden space-y-6">
+        <header>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white">Configurações</h1>
+          <p class="text-xs text-zinc-400 mt-1">Gerencie sua conta, dados locais e feedback.</p>
+        </header>
+
+        <form id="settings-username-form" class="p-4 rounded-2xl bg-surface border border-hairline space-y-3">
+          <h2 class="text-sm font-bold text-white">Nome de usuário</h2>
+          <input id="settings-username-input" type="text" maxlength="50" placeholder="Novo nome de usuário" class="underline-input text-sm py-2" required />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition">
+            Atualizar usuário
+          </button>
+        </form>
+
+        <form id="settings-password-form" class="p-4 rounded-2xl bg-surface border border-hairline space-y-3">
+          <h2 class="text-sm font-bold text-white">Alterar senha</h2>
+          <input id="settings-current-password" type="password" maxlength="50" placeholder="Senha atual" class="underline-input text-sm py-2" required />
+          <input id="settings-new-password" type="password" maxlength="50" placeholder="Nova senha" class="underline-input text-sm py-2" required />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-elevated hover:bg-zinc-800 border border-zinc-700 text-white font-semibold text-sm transition">
+            Salvar nova senha
+          </button>
+        </form>
+
+        <form id="settings-feedback-form" class="p-4 rounded-2xl bg-surface border border-hairline space-y-3">
+          <h2 class="text-sm font-bold text-white">Sugestões / Relatar problema</h2>
+          <textarea id="settings-feedback-text" rows="3" placeholder="Conte o que podemos melhorar ou reporte um bug..." class="w-full bg-zinc-950/70 border border-hairline rounded-xl p-3 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-zinc-400 resize-none" required></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-elevated hover:bg-zinc-800 border border-zinc-700 text-white font-semibold text-sm transition">
+            Enviar feedback
+          </button>
+          <div id="settings-feedback-history" class="space-y-2 pt-1"></div>
+        </form>
+
+        <div class="p-4 rounded-2xl bg-surface border border-red-500/40 space-y-3">
+          <h2 class="text-sm font-bold text-red-400">Limpar todos os dados</h2>
+          <p class="text-xs text-zinc-400">
+            Digite exatamente <strong class="text-zinc-200">Apagar tudo</strong> para remover concursos, matérias, conteúdos e notas.
+          </p>
+          <input id="wipe-confirm-input" type="text" placeholder="Apagar tudo" class="underline-input text-sm py-2" />
+          <button id="btn-wipe-all-data" type="button" disabled class="w-full py-2.5 rounded-xl bg-red-600/30 text-red-200 font-semibold text-sm border border-red-500/40 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-red-600 transition">
+            Apagar tudo
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- MENU INFERIOR FIXO -->
+    <nav id="bottom-nav" aria-label="Menu principal" class="hidden fixed sm:absolute bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-[376px] ig-dock rounded-full px-3 py-2" style="margin-bottom: var(--safe-bottom);">
+      <div class="flex items-center justify-between">
+        <button data-nav="home" type="button" aria-label="Início" class="nav-btn p-2.5 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button data-nav="back" type="button" aria-label="Voltar" class="nav-btn p-2.5 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 14L4 9l5-5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button data-nav="report" type="button" aria-label="Relatório de estudos" class="nav-btn p-2.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 20V10" stroke-linecap="round" />
+            <path d="M10 20V4" stroke-linecap="round" />
+            <path d="M16 20v-7" stroke-linecap="round" />
+            <path d="M22 20v-4" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button data-nav="notes" type="button" aria-label="Notas" class="nav-btn p-2.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z" stroke-linejoin="round" />
+            <path d="M14 3v6h6" stroke-linejoin="round" />
+            <path d="M8 13h8M8 17h5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button data-nav="settings" type="button" aria-label="Configurações" class="nav-btn p-2.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- MODAL: EDITAR / EXCLUIR CONCURSO -->
+    <div id="exam-modal" class="hidden fixed sm:absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-3xl bg-surface border border-zinc-700 p-5 space-y-5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Gerenciar concurso</h3>
+          <button id="btn-close-exam-modal" type="button" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Fechar</button>
+        </div>
+
+        <form id="edit-exam-form" class="space-y-3">
+          <label for="edit-exam-title" class="block text-xs text-zinc-400">Editar nome do concurso</label>
+          <input id="edit-exam-title" type="text" class="underline-input text-sm py-2" required />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200 transition">
+            Salvar nome
+          </button>
+        </form>
+
+        <div class="border-t border-hairline pt-4 space-y-3">
+          <p class="text-xs text-red-400 font-semibold">Excluir concurso e tudo o que está nele</p>
+          <p class="text-xs text-zinc-400">
+            Para confirmar, digite exatamente: <strong id="confirm-exam-name-hint" class="text-zinc-200"></strong>
+          </p>
+          <input id="delete-exam-confirm-input" type="text" placeholder="Digite o nome do concurso" class="underline-input text-sm py-2" />
+          <button id="btn-confirm-delete-exam" type="button" disabled class="w-full py-2.5 rounded-xl bg-red-600/30 text-red-200 font-semibold text-sm border border-red-500/40 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-red-600 transition">
+            Excluir permanentemente
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: BUSCAR NOTAS & DETALHES -->
+    <div id="note-search-modal" class="hidden fixed sm:absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-sm max-h-[82vh] flex flex-col rounded-3xl bg-surface border border-zinc-700 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Buscar notas</h3>
+          <button id="btn-close-note-search" type="button" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Fechar</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="search-exam-select" class="w-full px-2.5 py-2 rounded-xl bg-zinc-950 border border-hairline text-xs text-white outline-none"></select>
+          <select id="search-subject-select" class="w-full px-2.5 py-2 rounded-xl bg-zinc-950 border border-hairline text-xs text-white outline-none"></select>
+        </div>
+
+        <div id="note-search-results" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+
+        <div id="note-detail-panel" class="hidden p-3.5 rounded-2xl bg-zinc-950 border border-zinc-700 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] text-zinc-400">
+            <span id="note-detail-meta"></span>
+            <span id="note-detail-stats" class="text-emerald-400 font-semibold"></span>
+          </div>
+          <p id="note-detail-text" class="text-xs text-zinc-100 whitespace-pre-wrap break-words"></p>
+          <div id="note-detail-links" class="space-y-1"></div>
+          <div class="flex items-center gap-2 pt-1">
+            <button id="btn-load-note-editor" type="button" class="flex-1 py-2 rounded-xl bg-white text-zinc-950 text-xs font-semibold hover:bg-zinc-200">
+              Editar no bloco
+            </button>
+            <button id="btn-delete-note-from-modal" type="button" class="px-3 py-2 rounded-xl bg-red-600/25 text-red-200 border border-red-500/40 text-xs font-semibold hover:bg-red-600">
+              Excluir
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
