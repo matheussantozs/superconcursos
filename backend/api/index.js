@@ -1,3 +1,3 @@
-import app from '../src/server.js';
+import app from '../backend/api/index.js';
 
 export default app;
