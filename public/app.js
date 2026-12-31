@@ -22,6 +22,11 @@ let activeSubjectId = null;
 let activeNoteId = null;
 let modalSelectedNoteId = null;
 
+function on(id, event, handler) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener(event, handler);
+}
+
 async function apiFetch(path, options = {}, retry = true) {
   const headers = {
     'Content-Type': 'application/json',
@@ -73,6 +78,7 @@ async function tryRefreshSession() {
 
 function showToast(message) {
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = message;
   el.classList.remove('opacity-0', '-translate-y-2');
   el.classList.add('opacity-100', 'translate-y-0');
@@ -142,9 +148,9 @@ function navigateTo(screen, { pushHistory = true, examId = null, subjectId = nul
   currentScreen = screen;
 
   for (const id of ['login', 'home', 'exam', 'subject', 'report', 'notes', 'settings']) {
-    document.getElementById(`screen-${id}`).classList.toggle('hidden', screen !== id);
+    document.getElementById(`screen-${id}`)?.classList.toggle('hidden', screen !== id);
   }
-  document.getElementById('bottom-nav').classList.toggle('hidden', screen === 'login');
+  document.getElementById('bottom-nav')?.classList.toggle('hidden', screen === 'login');
 
   document.querySelectorAll('#bottom-nav .nav-btn').forEach((btn) => {
     const active = btn.getAttribute('data-nav') === screen;
@@ -159,7 +165,8 @@ function navigateTo(screen, { pushHistory = true, examId = null, subjectId = nul
   if (screen === 'notes') renderNotesScreen();
   if (screen === 'settings') renderSettings();
 
-  document.getElementById('screen-container').scrollTop = 0;
+  const container = document.getElementById('screen-container');
+  if (container) container.scrollTop = 0;
 }
 
 function goBack() {
@@ -174,23 +181,33 @@ function goBack() {
 function setAuthMode(mode) {
   authMode = mode;
   const isRegister = mode === 'register';
-  document.getElementById('auth-heading').textContent = isRegister ? 'Criar conta' : 'Entrar';
-  document.getElementById('auth-subtitle').textContent = isRegister
-    ? 'Cadastre-se para salvar seus concursos no Neon.'
-    : 'Acesse seu plano de estudos para concursos.';
-  document.getElementById('auth-submit-btn').textContent = isRegister ? 'Criar conta' : 'Entrar';
-  document.getElementById('auth-toggle-mode').innerHTML = isRegister
-    ? 'Já tem conta? <span class="text-white font-semibold underline underline-offset-4">Entrar</span>'
-    : 'Não tem conta? <span class="text-white font-semibold underline underline-offset-4">Criar conta</span>';
-  document.getElementById('auth-error').textContent = '';
+  const heading = document.getElementById('auth-heading');
+  const subtitle = document.getElementById('auth-subtitle');
+  const submitBtn = document.getElementById('auth-submit-btn');
+  const toggleBtn = document.getElementById('auth-toggle-mode');
+  const errEl = document.getElementById('auth-error');
+
+  if (heading) heading.textContent = isRegister ? 'Criar conta' : 'Entrar';
+  if (subtitle) {
+    subtitle.textContent = isRegister
+      ? 'Cadastre-se para salvar seus concursos no Neon.'
+      : 'Acesse seu plano de estudos para concursos.';
+  }
+  if (submitBtn) submitBtn.textContent = isRegister ? 'Criar conta' : 'Entrar';
+  if (toggleBtn) {
+    toggleBtn.innerHTML = isRegister
+      ? 'Já tem conta? <span class="text-white font-semibold underline underline-offset-4">Entrar</span>'
+      : 'Não tem conta? <span class="text-white font-semibold underline underline-offset-4">Criar conta</span>';
+  }
+  if (errEl) errEl.textContent = '';
 }
 
 async function handleAuthSubmit(e) {
   e.preventDefault();
-  const username = document.getElementById('auth-username').value.trim().toLowerCase();
-  const password = document.getElementById('auth-password').value;
+  const username = document.getElementById('auth-username')?.value.trim().toLowerCase() || '';
+  const password = document.getElementById('auth-password')?.value || '';
   const errEl = document.getElementById('auth-error');
-  errEl.textContent = '';
+  if (errEl) errEl.textContent = '';
 
   try {
     const endpoint = authMode === 'register' ? '/auth/register' : '/auth/login';
@@ -205,18 +222,23 @@ async function handleAuthSubmit(e) {
     showToast(authMode === 'register' ? 'Conta criada!' : 'Bem-vindo!');
     navigateTo('home', { pushHistory: false });
   } catch (err) {
-    errEl.textContent = err.message;
+    if (errEl) errEl.textContent = err.message;
   }
 }
 
 function renderHome() {
   if (!currentUser) return;
-  document.getElementById('streak-count').textContent = currentUser.streakDays || 0;
+  const streakEl = document.getElementById('streak-count');
+  if (streakEl) streakEl.textContent = currentUser.streakDays || 0;
+
   const exams = [...state.exams].sort((a, b) => String(a.examDate).localeCompare(String(b.examDate)));
-  document.getElementById('exams-count-label').textContent =
-    exams.length === 1 ? '1 concurso' : `${exams.length} concursos`;
+  const countLabel = document.getElementById('exams-count-label');
+  if (countLabel) {
+    countLabel.textContent = exams.length === 1 ? '1 concurso' : `${exams.length} concursos`;
+  }
 
   const listEl = document.getElementById('exams-list');
+  if (!listEl) return;
   listEl.innerHTML = '';
 
   if (exams.length === 0) {
@@ -255,18 +277,24 @@ function renderExam() {
   const exam = state.exams.find((e) => e.id === activeExamId);
   if (!exam) return navigateTo('home', { pushHistory: false });
 
-  document.getElementById('exam-title').textContent = exam.title;
-  document.getElementById('exam-date-label').textContent = `Prova: ${formatDateBR(exam.examDate)}`;
-  document.getElementById('exam-weeks-label').textContent = calcWeeksRemaining(exam.examDate);
+  const titleEl = document.getElementById('exam-title');
+  const dateEl = document.getElementById('exam-date-label');
+  const weeksEl = document.getElementById('exam-weeks-label');
+  if (titleEl) titleEl.textContent = exam.title;
+  if (dateEl) dateEl.textContent = `Prova: ${formatDateBR(exam.examDate)}`;
+  if (weeksEl) weeksEl.textContent = calcWeeksRemaining(exam.examDate);
 
   const progress = calcExamProgress(exam.id);
-  document.getElementById('exam-progress-text').textContent = `${progress.percent}%`;
-  document.getElementById('exam-progress-bar').style.width = `${progress.percent}%`;
-  document.getElementById('exam-progress-detail').textContent =
-    `${progress.studied} de ${progress.total} conteúdos estudados`;
+  const progressText = document.getElementById('exam-progress-text');
+  const progressBar = document.getElementById('exam-progress-bar');
+  const progressDetail = document.getElementById('exam-progress-detail');
+  if (progressText) progressText.textContent = `${progress.percent}%`;
+  if (progressBar) progressBar.style.width = `${progress.percent}%`;
+  if (progressDetail) progressDetail.textContent = `${progress.studied} de ${progress.total} conteúdos estudados`;
 
   const subjects = state.subjects.filter((s) => s.examId === exam.id);
   const listEl = document.getElementById('subjects-list');
+  if (!listEl) return;
   listEl.innerHTML = '';
 
   if (subjects.length === 0) {
@@ -299,11 +327,14 @@ function renderSubject() {
   if (!subject) return navigateTo('exam', { pushHistory: false, examId: activeExamId });
   const exam = state.exams.find((e) => e.id === subject.examId);
 
-  document.getElementById('subject-exam-breadcrumb').textContent = exam ? exam.title : '';
-  document.getElementById('subject-title').textContent = subject.name;
+  const breadcrumbEl = document.getElementById('subject-exam-breadcrumb');
+  const titleEl = document.getElementById('subject-title');
+  if (breadcrumbEl) breadcrumbEl.textContent = exam ? exam.title : '';
+  if (titleEl) titleEl.textContent = subject.name;
 
   const topics = state.topics.filter((t) => t.subjectId === subject.id);
   const listEl = document.getElementById('topics-list');
+  if (!listEl) return;
   listEl.innerHTML = '';
 
   if (topics.length === 0) {
@@ -350,8 +381,10 @@ function renderReport() {
   if (!currentUser) return;
   const streak = currentUser.streakDays || 0;
   const bestStreak = Math.max(currentUser.bestStreak || 0, streak);
-  document.getElementById('report-streak').textContent = streak;
-  document.getElementById('report-best-streak').textContent = `${bestStreak} ${bestStreak === 1 ? 'dia' : 'dias'}`;
+  const streakEl = document.getElementById('report-streak');
+  const bestEl = document.getElementById('report-best-streak');
+  if (streakEl) streakEl.textContent = streak;
+  if (bestEl) bestEl.textContent = `${bestStreak} ${bestStreak === 1 ? 'dia' : 'dias'}`;
 
   const statsMap = new Map();
   state.subjects.forEach((sub) => {
@@ -368,9 +401,11 @@ function renderReport() {
   const ranked = Array.from(statsMap.values()).sort((a, b) => b.hours - a.hours || b.questions - a.questions);
   const totalHours = ranked.reduce((acc, i) => acc + i.hours, 0);
   const totalQuestions = ranked.reduce((acc, i) => acc + i.questions, 0);
-  document.getElementById('report-totals').textContent = `${totalHours}h • ${totalQuestions} questões`;
+  const totalsEl = document.getElementById('report-totals');
+  if (totalsEl) totalsEl.textContent = `${totalHours}h • ${totalQuestions} questões`;
 
   const listEl = document.getElementById('report-subjects-list');
+  if (!listEl) return;
   listEl.innerHTML = '';
   ranked.forEach((item, idx) => {
     const card = document.createElement('div');
@@ -391,10 +426,13 @@ function renderReport() {
 function renderNotesScreen() {
   const exams = [...state.exams].sort((a, b) => String(a.examDate).localeCompare(String(b.examDate)));
   const examSelect = document.getElementById('notes-exam-select');
+  const subjectSelect = document.getElementById('notes-subject-select');
+  if (!examSelect || !subjectSelect) return;
+
   examSelect.innerHTML = '';
   if (!exams.length) {
     examSelect.innerHTML = '<option value="">Sem concursos</option>';
-    document.getElementById('notes-subject-select').innerHTML = '<option value="">Sem matérias</option>';
+    subjectSelect.innerHTML = '<option value="">Sem matérias</option>';
     return;
   }
   exams.forEach((ex) => {
@@ -411,6 +449,7 @@ function renderNotesScreen() {
 
 function populateNoteSubjects(examId) {
   const subjectSelect = document.getElementById('notes-subject-select');
+  if (!subjectSelect) return;
   const subjects = state.subjects.filter((s) => s.examId === examId);
   subjectSelect.innerHTML = '';
   if (!subjects.length) {
@@ -437,17 +476,17 @@ function syncNoteEditorFields() {
 
   const note = state.notes.find((n) => n.id === activeNoteId);
   if (note) {
-    hoursInput.value = note.hours ?? 0;
-    questionsInput.value = note.questions ?? 0;
-    textarea.value = note.content || '';
-    badge.textContent = 'Editando nota';
-    deleteBtn.disabled = false;
+    if (hoursInput) hoursInput.value = note.hours ?? 0;
+    if (questionsInput) questionsInput.value = note.questions ?? 0;
+    if (textarea) textarea.value = note.content || '';
+    if (badge) badge.textContent = 'Editando nota';
+    if (deleteBtn) deleteBtn.disabled = false;
   } else {
-    hoursInput.value = '';
-    questionsInput.value = '';
-    textarea.value = '';
-    badge.textContent = 'Nova nota';
-    deleteBtn.disabled = true;
+    if (hoursInput) hoursInput.value = '';
+    if (questionsInput) questionsInput.value = '';
+    if (textarea) textarea.value = '';
+    if (badge) badge.textContent = 'Nova nota';
+    if (deleteBtn) deleteBtn.disabled = true;
   }
 }
 
@@ -458,6 +497,7 @@ function extractLinks(text) {
 
 function openNoteSearchModal() {
   const examSel = document.getElementById('search-exam-select');
+  if (!examSel) return;
   examSel.innerHTML = '<option value="all">Todos os concursos</option>';
   state.exams.forEach((ex) => {
     const opt = document.createElement('option');
@@ -468,13 +508,14 @@ function openNoteSearchModal() {
   examSel.value = activeExamId && state.exams.some((e) => e.id === activeExamId) ? activeExamId : 'all';
   populateSearchSubjects();
   renderNoteSearchResults();
-  document.getElementById('note-detail-panel').classList.add('hidden');
-  document.getElementById('note-search-modal').classList.remove('hidden');
+  document.getElementById('note-detail-panel')?.classList.add('hidden');
+  document.getElementById('note-search-modal')?.classList.remove('hidden');
 }
 
 function populateSearchSubjects() {
-  const examId = document.getElementById('search-exam-select').value;
+  const examId = document.getElementById('search-exam-select')?.value || 'all';
   const subSel = document.getElementById('search-subject-select');
+  if (!subSel) return;
   const subjects = examId === 'all' ? state.subjects : state.subjects.filter((s) => s.examId === examId);
   subSel.innerHTML = '<option value="all">Todas as matérias</option>';
   subjects.forEach((sub) => {
@@ -486,8 +527,8 @@ function populateSearchSubjects() {
 }
 
 function renderNoteSearchResults() {
-  const examId = document.getElementById('search-exam-select').value;
-  const subjectId = document.getElementById('search-subject-select').value;
+  const examId = document.getElementById('search-exam-select')?.value || 'all';
+  const subjectId = document.getElementById('search-subject-select')?.value || 'all';
   const filtered = state.notes.filter((n) => {
     if (examId !== 'all' && n.examId !== examId) return false;
     if (subjectId !== 'all' && n.subjectId !== subjectId) return false;
@@ -495,6 +536,7 @@ function renderNoteSearchResults() {
   });
 
   const container = document.getElementById('note-search-results');
+  if (!container) return;
   container.innerHTML = '';
   if (!filtered.length) {
     container.innerHTML = '<p class="text-xs text-zinc-500 text-center py-4">Nenhuma nota encontrada.</p>';
@@ -523,31 +565,41 @@ function showNoteDetail(noteId) {
   const exam = state.exams.find((e) => e.id === note.examId);
   const subject = state.subjects.find((s) => s.id === note.subjectId);
   const dt = note.updatedAt ? new Date(note.updatedAt).toLocaleString('pt-BR') : '';
-  document.getElementById('note-detail-meta').textContent = `${exam ? exam.title : ''} / ${subject ? subject.name : ''} • ${dt}`;
-  document.getElementById('note-detail-stats').textContent = `${note.hours || 0}h • ${note.questions || 0} questões`;
-  document.getElementById('note-detail-text').textContent = note.content || '(Sem texto)';
+
+  const metaEl = document.getElementById('note-detail-meta');
+  const statsEl = document.getElementById('note-detail-stats');
+  const textEl = document.getElementById('note-detail-text');
+  if (metaEl) metaEl.textContent = `${exam ? exam.title : ''} / ${subject ? subject.name : ''} • ${dt}`;
+  if (statsEl) statsEl.textContent = `${note.hours || 0}h • ${note.questions || 0} questões`;
+  if (textEl) textEl.textContent = note.content || '(Sem texto)';
 
   const linksContainer = document.getElementById('note-detail-links');
-  linksContainer.innerHTML = '';
-  extractLinks(note.content).forEach((url) => {
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.className = 'block text-[11px] text-sky-400 underline truncate';
-    a.textContent = url;
-    linksContainer.appendChild(a);
-  });
-  document.getElementById('note-detail-panel').classList.remove('hidden');
+  if (linksContainer) {
+    linksContainer.innerHTML = '';
+    extractLinks(note.content).forEach((url) => {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'block text-[11px] text-sky-400 underline truncate';
+      a.textContent = url;
+      linksContainer.appendChild(a);
+    });
+  }
+  document.getElementById('note-detail-panel')?.classList.remove('hidden');
 }
 
 function renderSettings() {
   if (!currentUser) return;
-  document.getElementById('settings-username-input').value = currentUser.username;
-  document.getElementById('wipe-confirm-input').value = '';
-  document.getElementById('btn-wipe-all-data').disabled = true;
+  const userInput = document.getElementById('settings-username-input');
+  const wipeInput = document.getElementById('wipe-confirm-input');
+  const wipeBtn = document.getElementById('btn-wipe-all-data');
+  if (userInput) userInput.value = currentUser.username;
+  if (wipeInput) wipeInput.value = '';
+  if (wipeBtn) wipeBtn.disabled = true;
 
   const historyEl = document.getElementById('settings-feedback-history');
+  if (!historyEl) return;
   historyEl.innerHTML = '';
   state.feedbacks.slice(0, 3).forEach((f) => {
     const div = document.createElement('div');
@@ -557,20 +609,18 @@ function renderSettings() {
   });
 }
 
-// Listeners
-document.getElementById('auth-toggle-mode').addEventListener('click', () =>
-  setAuthMode(authMode === 'login' ? 'register' : 'login')
-);
-document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+// Listeners protegidos (não quebram se algum botão for removido do HTML)
+on('auth-toggle-mode', 'click', () => setAuthMode(authMode === 'login' ? 'register' : 'login'));
+on('auth-form', 'submit', handleAuthSubmit);
 
-document.getElementById('btn-reset-demo-login').addEventListener('click', () =>
+on('btn-reset-demo-login', 'click', () =>
   showToast('Use "Criar conta" para registrar seu usuário no Neon.')
 );
-document.getElementById('btn-reset-demo').addEventListener('click', () =>
+on('btn-reset-demo', 'click', () =>
   showToast('Use "Apagar tudo" em Configurações para limpar seus dados.')
 );
 
-document.getElementById('btn-logout').addEventListener('click', async () => {
+on('btn-logout', 'click', async () => {
   await apiFetch('/auth/logout', { method: 'POST' }).catch(() => {});
   accessToken = null;
   currentUser = null;
@@ -581,15 +631,15 @@ document.getElementById('btn-logout').addEventListener('click', async () => {
 });
 
 const newExamForm = document.getElementById('new-exam-form');
-document.getElementById('btn-open-new-exam').addEventListener('click', () => newExamForm.classList.toggle('hidden'));
-document.getElementById('btn-cancel-new-exam').addEventListener('click', () => {
-  newExamForm.classList.add('hidden');
-  newExamForm.reset();
+on('btn-open-new-exam', 'click', () => newExamForm?.classList.toggle('hidden'));
+on('btn-cancel-new-exam', 'click', () => {
+  newExamForm?.classList.add('hidden');
+  newExamForm?.reset();
 });
-newExamForm.addEventListener('submit', async (e) => {
+newExamForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const title = document.getElementById('new-exam-name').value.trim();
-  const examDate = document.getElementById('new-exam-date').value;
+  const title = document.getElementById('new-exam-name')?.value.trim() || '';
+  const examDate = document.getElementById('new-exam-date')?.value || '';
   if (!title || !examDate) return;
   try {
     const created = await apiFetch('/exams', { method: 'POST', body: JSON.stringify({ title, examDate }) });
@@ -603,28 +653,31 @@ newExamForm.addEventListener('submit', async (e) => {
   }
 });
 
-document.getElementById('btn-edit-exam').addEventListener('click', () => {
+on('btn-edit-exam', 'click', () => {
   const exam = state.exams.find((e) => e.id === activeExamId);
   if (!exam) return;
-  document.getElementById('edit-exam-title').value = exam.title;
-  document.getElementById('confirm-exam-name-hint').textContent = exam.title;
-  document.getElementById('delete-exam-confirm-input').value = '';
-  document.getElementById('btn-confirm-delete-exam').disabled = true;
-  document.getElementById('exam-modal').classList.remove('hidden');
-});
-document.getElementById('btn-close-exam-modal').addEventListener('click', () =>
-  document.getElementById('exam-modal').classList.add('hidden')
-);
+  const titleInput = document.getElementById('edit-exam-title');
+  const hintEl = document.getElementById('confirm-exam-name-hint');
+  const confirmInput = document.getElementById('delete-exam-confirm-input');
+  const confirmBtn = document.getElementById('btn-confirm-delete-exam');
 
-document.getElementById('edit-exam-form').addEventListener('submit', async (e) => {
+  if (titleInput) titleInput.value = exam.title;
+  if (hintEl) hintEl.textContent = exam.title;
+  if (confirmInput) confirmInput.value = '';
+  if (confirmBtn) confirmBtn.disabled = true;
+  document.getElementById('exam-modal')?.classList.remove('hidden');
+});
+on('btn-close-exam-modal', 'click', () => document.getElementById('exam-modal')?.classList.add('hidden'));
+
+on('edit-exam-form', 'submit', async (e) => {
   e.preventDefault();
-  const title = document.getElementById('edit-exam-title').value.trim();
+  const title = document.getElementById('edit-exam-title')?.value.trim() || '';
   if (!title || !activeExamId) return;
   try {
     const updated = await apiFetch(`/exams/${activeExamId}`, { method: 'PATCH', body: JSON.stringify({ title }) });
     const idx = state.exams.findIndex((x) => x.id === activeExamId);
     if (idx >= 0) state.exams[idx] = updated;
-    document.getElementById('exam-modal').classList.add('hidden');
+    document.getElementById('exam-modal')?.classList.add('hidden');
     showToast('Nome atualizado!');
     renderExam();
   } catch (err) {
@@ -634,17 +687,19 @@ document.getElementById('edit-exam-form').addEventListener('submit', async (e) =
 
 const deleteConfirmInput = document.getElementById('delete-exam-confirm-input');
 const deleteConfirmBtn = document.getElementById('btn-confirm-delete-exam');
-deleteConfirmInput.addEventListener('input', () => {
+deleteConfirmInput?.addEventListener('input', () => {
   const exam = state.exams.find((x) => x.id === activeExamId);
-  deleteConfirmBtn.disabled = !exam || deleteConfirmInput.value !== exam.title;
+  if (deleteConfirmBtn) {
+    deleteConfirmBtn.disabled = !exam || deleteConfirmInput.value !== exam.title;
+  }
 });
-deleteConfirmBtn.addEventListener('click', async () => {
+deleteConfirmBtn?.addEventListener('click', async () => {
   if (!activeExamId) return;
   try {
     await apiFetch(`/exams/${activeExamId}`, { method: 'DELETE' });
     await syncAllData();
     activeExamId = null;
-    document.getElementById('exam-modal').classList.add('hidden');
+    document.getElementById('exam-modal')?.classList.add('hidden');
     showToast('Concurso excluído.');
     navigateTo('home', { pushHistory: false });
   } catch (err) {
@@ -653,14 +708,14 @@ deleteConfirmBtn.addEventListener('click', async () => {
 });
 
 const newSubjectForm = document.getElementById('new-subject-form');
-document.getElementById('btn-open-new-subject').addEventListener('click', () => newSubjectForm.classList.toggle('hidden'));
-document.getElementById('btn-cancel-new-subject').addEventListener('click', () => {
-  newSubjectForm.classList.add('hidden');
-  newSubjectForm.reset();
+on('btn-open-new-subject', 'click', () => newSubjectForm?.classList.toggle('hidden'));
+on('btn-cancel-new-subject', 'click', () => {
+  newSubjectForm?.classList.add('hidden');
+  newSubjectForm?.reset();
 });
-newSubjectForm.addEventListener('submit', async (e) => {
+newSubjectForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = document.getElementById('new-subject-name').value.trim();
+  const name = document.getElementById('new-subject-name')?.value.trim() || '';
   if (!name || !activeExamId) return;
   try {
     const created = await apiFetch(`/exams/${activeExamId}/subjects`, { method: 'POST', body: JSON.stringify({ name }) });
@@ -675,14 +730,14 @@ newSubjectForm.addEventListener('submit', async (e) => {
 });
 
 const newTopicForm = document.getElementById('new-topic-form');
-document.getElementById('btn-open-new-topic').addEventListener('click', () => newTopicForm.classList.toggle('hidden'));
-document.getElementById('btn-cancel-new-topic').addEventListener('click', () => {
-  newTopicForm.classList.add('hidden');
-  newTopicForm.reset();
+on('btn-open-new-topic', 'click', () => newTopicForm?.classList.toggle('hidden'));
+on('btn-cancel-new-topic', 'click', () => {
+  newTopicForm?.classList.add('hidden');
+  newTopicForm?.reset();
 });
-newTopicForm.addEventListener('submit', async (e) => {
+newTopicForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const title = document.getElementById('new-topic-name').value.trim();
+  const title = document.getElementById('new-topic-name')?.value.trim() || '';
   if (!title || !activeSubjectId) return;
   try {
     const created = await apiFetch(`/exams/subjects/${activeSubjectId}/topics`, {
@@ -707,30 +762,30 @@ document.querySelectorAll('#bottom-nav .nav-btn').forEach((btn) => {
   });
 });
 
-document.getElementById('notes-exam-select').addEventListener('change', (e) => {
+on('notes-exam-select', 'change', (e) => {
   activeExamId = e.target.value || null;
   activeNoteId = null;
   populateNoteSubjects(activeExamId);
   syncNoteEditorFields();
 });
-document.getElementById('notes-subject-select').addEventListener('change', (e) => {
+on('notes-subject-select', 'change', (e) => {
   activeSubjectId = e.target.value || null;
   activeNoteId = null;
   syncNoteEditorFields();
 });
-document.getElementById('btn-new-note').addEventListener('click', () => {
+on('btn-new-note', 'click', () => {
   activeNoteId = null;
   syncNoteEditorFields();
-  document.getElementById('notes-content-textarea').focus();
+  document.getElementById('notes-content-textarea')?.focus();
   showToast('Pronto para criar uma nova nota.');
 });
 
-document.getElementById('btn-save-note').addEventListener('click', async () => {
-  const examId = document.getElementById('notes-exam-select').value;
-  const subjectId = document.getElementById('notes-subject-select').value;
-  const hours = Math.max(0, Number(document.getElementById('notes-hours-input').value) || 0);
-  const questions = Math.max(0, parseInt(document.getElementById('notes-questions-input').value, 10) || 0);
-  const content = document.getElementById('notes-content-textarea').value.trim();
+on('btn-save-note', 'click', async () => {
+  const examId = document.getElementById('notes-exam-select')?.value || '';
+  const subjectId = document.getElementById('notes-subject-select')?.value || '';
+  const hours = Math.max(0, Number(document.getElementById('notes-hours-input')?.value) || 0);
+  const questions = Math.max(0, parseInt(document.getElementById('notes-questions-input')?.value, 10) || 0);
+  const content = document.getElementById('notes-content-textarea')?.value.trim() || '';
   if (!examId || !subjectId) return showToast('Selecione concurso e matéria.');
 
   try {
@@ -756,7 +811,7 @@ document.getElementById('btn-save-note').addEventListener('click', async () => {
   }
 });
 
-document.getElementById('btn-delete-note').addEventListener('click', async () => {
+on('btn-delete-note', 'click', async () => {
   if (!activeNoteId) return;
   try {
     await apiFetch(`/notes/${activeNoteId}`, { method: 'DELETE' });
@@ -769,35 +824,33 @@ document.getElementById('btn-delete-note').addEventListener('click', async () =>
   }
 });
 
-document.getElementById('btn-open-note-search').addEventListener('click', openNoteSearchModal);
-document.getElementById('btn-close-note-search').addEventListener('click', () =>
-  document.getElementById('note-search-modal').classList.add('hidden')
-);
-document.getElementById('search-exam-select').addEventListener('change', () => {
+on('btn-open-note-search', 'click', openNoteSearchModal);
+on('btn-close-note-search', 'click', () => document.getElementById('note-search-modal')?.classList.add('hidden'));
+on('search-exam-select', 'change', () => {
   populateSearchSubjects();
   renderNoteSearchResults();
 });
-document.getElementById('search-subject-select').addEventListener('change', renderNoteSearchResults);
+on('search-subject-select', 'change', renderNoteSearchResults);
 
-document.getElementById('btn-load-note-editor').addEventListener('click', () => {
+on('btn-load-note-editor', 'click', () => {
   const note = state.notes.find((n) => n.id === modalSelectedNoteId);
   if (!note) return;
   activeExamId = note.examId;
   activeSubjectId = note.subjectId;
   activeNoteId = note.id;
-  document.getElementById('note-search-modal').classList.add('hidden');
+  document.getElementById('note-search-modal')?.classList.add('hidden');
   renderNotesScreen();
   showToast('Nota carregada para edição.');
 });
 
-document.getElementById('btn-delete-note-from-modal').addEventListener('click', async () => {
+on('btn-delete-note-from-modal', 'click', async () => {
   if (!modalSelectedNoteId) return;
   try {
     await apiFetch(`/notes/${modalSelectedNoteId}`, { method: 'DELETE' });
     state.notes = state.notes.filter((n) => n.id !== modalSelectedNoteId);
     if (activeNoteId === modalSelectedNoteId) activeNoteId = null;
     modalSelectedNoteId = null;
-    document.getElementById('note-detail-panel').classList.add('hidden');
+    document.getElementById('note-detail-panel')?.classList.add('hidden');
     renderNoteSearchResults();
     syncNoteEditorFields();
     showToast('Nota excluída.');
@@ -806,22 +859,22 @@ document.getElementById('btn-delete-note-from-modal').addEventListener('click', 
   }
 });
 
-document.getElementById('settings-username-form').addEventListener('submit', async (e) => {
+on('settings-username-form', 'submit', async (e) => {
   e.preventDefault();
-  const username = document.getElementById('settings-username-input').value.trim().toLowerCase();
+  const username = document.getElementById('settings-username-input')?.value.trim().toLowerCase() || '';
   try {
     const data = await apiFetch('/account/username', { method: 'PATCH', body: JSON.stringify({ username }) });
-    currentUser.username = data.user.username;
+    if (currentUser) currentUser.username = data.user.username;
     showToast('Usuário atualizado!');
   } catch (err) {
     showToast(err.message);
   }
 });
 
-document.getElementById('settings-password-form').addEventListener('submit', async (e) => {
+on('settings-password-form', 'submit', async (e) => {
   e.preventDefault();
-  const currentPassword = document.getElementById('settings-current-password').value;
-  const newPassword = document.getElementById('settings-new-password').value;
+  const currentPassword = document.getElementById('settings-current-password')?.value || '';
+  const newPassword = document.getElementById('settings-new-password')?.value || '';
   try {
     await apiFetch('/account/password', {
       method: 'PATCH',
@@ -834,9 +887,9 @@ document.getElementById('settings-password-form').addEventListener('submit', asy
   }
 });
 
-document.getElementById('settings-feedback-form').addEventListener('submit', async (e) => {
+on('settings-feedback-form', 'submit', async (e) => {
   e.preventDefault();
-  const message = document.getElementById('settings-feedback-text').value.trim();
+  const message = document.getElementById('settings-feedback-text')?.value.trim() || '';
   try {
     const data = await apiFetch('/account/feedback', { method: 'POST', body: JSON.stringify({ message }) });
     state.feedbacks.unshift(data.feedback);
@@ -850,11 +903,11 @@ document.getElementById('settings-feedback-form').addEventListener('submit', asy
 
 const wipeInput = document.getElementById('wipe-confirm-input');
 const wipeBtn = document.getElementById('btn-wipe-all-data');
-wipeInput.addEventListener('input', () => {
-  wipeBtn.disabled = wipeInput.value !== 'Apagar tudo';
+wipeInput?.addEventListener('input', () => {
+  if (wipeBtn) wipeBtn.disabled = wipeInput.value !== 'Apagar tudo';
 });
-wipeBtn.addEventListener('click', async () => {
-  if (wipeInput.value !== 'Apagar tudo') return;
+wipeBtn?.addEventListener('click', async () => {
+  if (wipeInput?.value !== 'Apagar tudo') return;
   try {
     await apiFetch('/account/wipe', { method: 'DELETE' });
     state = { exams: [], subjects: [], topics: [], notes: [], feedbacks: state.feedbacks };
