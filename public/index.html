@@ -45,7 +45,7 @@
         <div class="pt-6 flex flex-col items-center">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-hairline text-xs text-zinc-400 mb-6">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            Feito por: Matheus Santos
+            PostgreSQL Local Mock
           </div>
 
           <h1 class="text-3xl font-extrabold tracking-tight text-white text-center">
@@ -108,7 +108,12 @@
           </div>
         </div>
 
-
+        <div class="pt-8 border-t border-hairline/70 flex items-center justify-between text-xs text-zinc-500">
+          <span>Demo: <strong class="text-zinc-300">candidato</strong> / <strong class="text-zinc-300">1234</strong></span>
+          <button id="btn-reset-demo-login" type="button" class="text-zinc-400 hover:text-zinc-200 underline underline-offset-2">
+            Resetar demo
+          </button>
+        </div>
       </section>
 
       <!-- TELA 2: INICIAL -->
@@ -123,6 +128,9 @@
           </div>
 
           <div class="flex items-center gap-1.5">
+            <button id="btn-reset-demo" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] text-zinc-400 hover:text-white hover:bg-surface border border-transparent hover:border-hairline transition">
+              Resetar demo
+            </button>
             <button id="btn-logout" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] text-zinc-400 hover:text-red-300 hover:bg-surface border border-transparent hover:border-hairline transition">
               Sair
             </button>
